@@ -86,9 +86,47 @@ test('the bar mark is Codeep.svg: same shapes in the SVG asset and in Logo.qml',
   }
 });
 
-test('the mascot is the website mascot: same shapes in the SVGs and in Mascot.qml', () => {
-  assert.deepEqual(qmlPaths('Mascot.qml'), svgPaths('assets/mascot.svg'));
-  assert.deepEqual(svgPaths('assets/mascot-mono.svg'), svgPaths('assets/mascot.svg'));
+test('the mascot is Deep Bot: same shapes in the SVGs and in Mascot.qml', () => {
+  // Mascot.qml: antenna and ears, shell with the visor cut out, and one visor per mood.
+  const visors = Object.fromEntries([...read('Mascot.qml').matchAll(/"(\w+)": "([^"]+)"/g)].map(m => [m[1], m[2]]));
+  assert.deepEqual(Object.keys(visors).sort(), ['coding', 'ready', 'sleeping', 'thinking']);
+  const body = qmlPaths('Mascot.qml');
+  // The mono asset is the body plus the "ready" visor, the colour asset the same shapes
+  // with the visor drawn as a plate instead of cut out.
+  assert.deepEqual(svgPaths('assets/mascot-mono.svg'), [...body, ...subpaths(visors.ready)].sort());
+  assert.deepEqual(svgPaths('assets/mascot.svg'), svgPaths('assets/mascot-mono.svg'));
+  assert.match(read('Mascot.qml'), /fillRule: ShapePath\.OddEvenFill/);
+  // The visors are codeep.dev's, when this repository sits next to Codeep's.
+  const site = join(root, '..', 'Codeep', 'Codeep-web', 'site', 'index.html');
+  if (existsSync(site)) {
+    const html = readFileSync(site, 'utf8');
+    const abs = d => { // the site's relative h/v paths, made absolute, as subpaths
+      const out = []; let x = 0, y = 0, cur = '';
+      for (const [, c, n] of d.matchAll(/([MHVhvz])\s*([-\d.]*(?:\s+[-\d.]+)?)/g)) {
+        const v = n.trim().split(/\s+/).map(Number);
+        if (c === 'M') { x = v[0]; y = v[1]; cur = `M${x} ${y}`; }
+        else if (c === 'H' || c === 'h') { x = c === 'H' ? v[0] : x + v[0]; cur += `H${+x.toFixed(3)}`; }
+        else if (c === 'V' || c === 'v') { y = c === 'V' ? v[0] : y + v[0]; cur += `V${+y.toFixed(3)}`; }
+        else { out.push(cur + 'Z'); }
+      }
+      return out.map(p => p.replace(/\s+/g, '')).sort();
+    };
+    const sym = name => abs(new RegExp('<symbol id="bot-' + name + '"[^>]*>.*?<path[^>]*d="([^"]+)"').exec(html)[1]);
+    for (const mood of ['ready', 'thinking', 'coding', 'sleeping']) {
+      assert.deepEqual(subpaths(visors[mood]).map(p => p.replace(/\s+/g, '')), sym(mood), mood);
+    }
+    const shell = /<g id="shell">([\s\S]*?)<\/g>/.exec(html)[1];
+    const shellPaths = [...shell.matchAll(/d="([^"]+)"/g)].flatMap(m => abs(m[1])).sort();
+    assert.deepEqual(body.map(p => p.replace(/\s+/g, '')).sort(), shellPaths);
+  }
+});
+
+test('the bar mark blinks its cursor and Deep Bot\'s eyes follow the state', () => {
+  // Logo.qml: an even `lit` lights the first cursor tile, an odd one the second; the chevron stays whole.
+  assert.match(read('Logo.qml'), /root\.lit < 0 \|\| root\.lit % 2 === index \? 1 : root\.dimmed/);
+  assert.equal([...read('Logo.qml').matchAll(/fillColor: root\.tone\((\d)\)/g)].map(m => m[1]).join(','), '0,1');
+  // Widget.qml: asleep with nothing running, thinking/coding while working, ready otherwise.
+  assert.match(read('Widget.qml'), /mood: root\.scanState === "none" \? "sleeping"\s*: \(root\.working \? \(root\.mascotAlt \? "thinking" : "coding"\) : "ready"\)/);
 });
 
 test('the mono SVGs follow the surrounding text colour', () => {

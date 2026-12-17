@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1301" height="1214" viewBox="105 149 1301 1214" fill="#f02a30">
-  <title>Codeep mascot</title>
-  <!-- The mascot at rest, from Codeep-web's Mascot.tsx: legs, hands, joint fillers, body with its
-       eye sockets cut out (even-odd), pupils. The plugin draws the same shapes in a theme colour. -->
-  <path d="M335 1073H565V1363H335Z M946 1073H1176V1363H946Z"/>
-  <path d="M105 597H355V827H105Z M1156 597H1406V827H1156Z M226 577H356V617H226Z M1156 577H1291V617H1156Z"/>
-  <path fill-rule="evenodd" d="M1176 1133H335V597H226V149H674V292H843V149H1291V597H1176ZM1215 225H918V522H1215ZM598 225H301V522H598Z"/>
-  <path d="M392 316H507V431H392Z M1009 316H1124V431H1009Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="9" viewBox="0 0 12 9">
+  <title>Deep Bot</title>
+  <!-- Codeep 4's mascot as codeep.dev draws it, ready: antenna and ears, the shell, the visor, the eyes.
+       The plugin draws the same shapes in one theme colour, with the visor cut out (mascot-mono.svg). -->
+  <path fill="#00afb9" d="M5 0H7V1H5Z M0 4H1V6H0Z M11 4H12V6H11Z"/>
+  <path fill="#f02a30" d="M2 1H10V2H11V8H10V9H7V8H5V9H2V8H1V2H2Z"/>
+  <path fill="#18181b" d="M2 3H10V7H2Z"/>
+  <path fill="#ffb20f" d="M3 4H5V6H3Z M7 4H9V6H7Z"/>
 </svg>

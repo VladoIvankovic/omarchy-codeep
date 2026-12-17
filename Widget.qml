@@ -9,10 +9,10 @@ import "Model.js" as Model
 // Codeep in the bar.
 //
 // The bar shows Codeep's mark in the bar's own foreground colour: dim when no
-// Codeep runs, normal when one is idle, stepping when one works, in the urgent
-// colour when one waits for an approval or has a question. With the animation
-// off, "working" is one lit chevron among three dimmed ones, so it still reads
-// as different from idle. Left click opens the panel, right click starts Codeep
+// Codeep runs, normal when one is idle, its cursor blinking when one works, in
+// the urgent colour when one waits for an approval or has a question. With the
+// animation off, "working" is one cursor tile lit and the other dimmed, so it
+// still reads as different from idle. Left click opens the panel, right click starts Codeep
 // in a terminal, middle click refreshes.
 //
 // The panel shows what `codeep usage --json` says for today and this week, the
@@ -54,13 +54,13 @@ Panel {
 
   // Honoured where the shell has the switch (`omarchy toggle animations`).
   // 4.0.4 has not got it; there the "Animate" setting is the only control.
-  // Either off: the mark holds one chevron lit instead of moving (see the bar).
+  // Either off: the mark holds one cursor tile lit instead of moving (see the bar).
   readonly property bool shellReducesMotion: Style.reduceMotion === true
   readonly property bool motionAllowed: animate && !shellReducesMotion
   readonly property bool chasing: working && motionAllowed && visible
 
   property int chase: 0
-  property bool mascotRaised: false
+  property bool mascotAlt: false
 
   // ------------------------------------------------------------ colours
   // Tokens only: the panel's own text and surface, the theme's accent, the
@@ -123,13 +123,14 @@ Panel {
     onTriggered: root.chase = (root.chase + 1) % 4
   }
 
-  // The mascot's bob in the panel header, only while the panel is open.
+  // Deep Bot's visor in the panel header while Codeep works: thinking, then
+  // coding, and back. Only while the panel is open.
   Timer {
     interval: 700
     repeat: true
     running: root.opened && root.working && root.motionAllowed
-    onTriggered: root.mascotRaised = !root.mascotRaised
-    onRunningChanged: if (!running) root.mascotRaised = false
+    onTriggered: root.mascotAlt = !root.mascotAlt
+    onRunningChanged: if (!running) root.mascotAlt = false
   }
 
   // ------------------------------------------------------------ launching
@@ -432,8 +433,8 @@ Panel {
     iconComponent: Component {
       Logo {
         color: root.attention ? button.activeColor : button.foreground
-        // Moving while it can; otherwise one chevron lit and three dimmed,
-        // which is not what an idle mark looks like.
+        // Blinking while it can; otherwise one cursor tile lit and the other
+        // dimmed, which is not what an idle mark looks like.
         lit: root.chasing ? root.chase : (root.working ? 0 : -1)
       }
     }
@@ -510,7 +511,8 @@ Panel {
             id: mascot
             width: Style.space(46)
             color: root.accent
-            raised: root.mascotRaised
+            mood: root.scanState === "none" ? "sleeping"
+              : (root.working ? (root.mascotAlt ? "thinking" : "coding") : "ready")
           }
 
           Column {

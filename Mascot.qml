@@ -1,74 +1,62 @@
 import QtQuick
 import QtQuick.Shapes
 
-// Codeep's mascot, drawn from the artwork in Codeep-web's Mascot.tsx (viewBox
-// 105 149 1301 1214), in one colour. The legs stay planted; `raised` lifts
-// everything above them by one sprite pixel (30 units), which is the whole of
-// its bob. The caller flips it from a slow timer: a few steps a second, like
-// the website's hard-stepped animation, not a tween.
+// Deep Bot, Codeep 4's mascot, from the artwork on codeep.dev (a 12 x 9 grid
+// of square pixels), in one colour. The antenna, the ears and the shell stay
+// put; the visor is cut out of the shell (even-odd), so the panel shows
+// through it, and only the eyes in it change with `mood`, as on the website:
 //
-// Limbs reach into the body, as on the website, so the edges where separate
-// shapes meet leave no hairline. The same path data is in assets/mascot.svg
-// (test/package.test.mjs keeps the two together).
+//   sleeping   no Codeep running (the eyes at two-thirds strength)
+//   ready      idle, or waiting for you
+//   thinking   working (one step of the caller's timer)
+//   coding     working (the other step; the static cue without the animation)
+//
+// The same path data is in assets/mascot.svg and assets/mascot-mono.svg
+// (test/package.test.mjs keeps them together).
 Item {
   id: root
 
   property color color: "white"
-  property bool raised: false
+  property string mood: "ready"
 
   implicitWidth: 40
-  implicitHeight: Math.round(implicitWidth * 1214 / 1301)
+  implicitHeight: Math.round(implicitWidth * 9 / 12)
 
-  Item {
-    width: 1301
-    height: 1214
-    scale: root.width / 1301
+  readonly property var visors: ({
+    "sleeping": "M3 5H5V5.5H3Z M7 5H9V5.5H7Z",
+    "ready": "M3 4H5V6H3Z M7 4H9V6H7Z",
+    "thinking": "M4 4H5V6H4Z M8 4H9V5H8Z",
+    "coding": "M3 3.5H4V4.5H3Z M4 4.5H5V5.5H4Z M3 5.5H4V6.5H3Z M7 5.5H9V6.5H7Z"
+  })
+
+  Shape {
+    width: 12
+    height: 9
+    scale: root.width / 12
     transformOrigin: Item.TopLeft
+    preferredRendererType: Shape.CurveRenderer
 
-    // Legs, planted.
-    Shape {
-      x: -105
-      y: -149
-      width: 1406
-      height: 1363
-      preferredRendererType: Shape.CurveRenderer
-
-      ShapePath {
-        fillColor: root.color
-        strokeColor: "transparent"
-        strokeWidth: 0
-        PathSvg { path: "M335 1073H565V1363H335Z M946 1073H1176V1363H946Z" }
-      }
+    // The antenna and the two ears.
+    ShapePath {
+      fillColor: root.color
+      strokeColor: "transparent"
+      strokeWidth: 0
+      PathSvg { path: "M5 0H7V1H5Z M0 4H1V6H0Z M11 4H12V6H11Z" }
     }
-
-    // Everything above the legs: hands, joint fillers, the body with its two
-    // eye sockets cut out (even-odd), and the pupils.
-    Shape {
-      x: -105
-      y: -149 - (root.raised ? 30 : 0)
-      width: 1406
-      height: 1363
-      preferredRendererType: Shape.CurveRenderer
-
-      ShapePath {
-        fillColor: root.color
-        strokeColor: "transparent"
-        strokeWidth: 0
-        PathSvg { path: "M105 597H355V827H105Z M1156 597H1406V827H1156Z M226 577H356V617H226Z M1156 577H1291V617H1156Z" }
-      }
-      ShapePath {
-        fillColor: root.color
-        strokeColor: "transparent"
-        strokeWidth: 0
-        fillRule: ShapePath.OddEvenFill
-        PathSvg { path: "M1176 1133H335V597H226V149H674V292H843V149H1291V597H1176ZM1215 225H918V522H1215ZM598 225H301V522H598Z" }
-      }
-      ShapePath {
-        fillColor: root.color
-        strokeColor: "transparent"
-        strokeWidth: 0
-        PathSvg { path: "M392 316H507V431H392Z M1009 316H1124V431H1009Z" }
-      }
+    // The stepped shell with its visor cut out.
+    ShapePath {
+      fillColor: root.color
+      strokeColor: "transparent"
+      strokeWidth: 0
+      fillRule: ShapePath.OddEvenFill
+      PathSvg { path: "M2 1H10V2H11V8H10V9H7V8H5V9H2V8H1V2H2Z M2 3H10V7H2Z" }
+    }
+    // The eyes.
+    ShapePath {
+      fillColor: root.mood === "sleeping" ? Qt.rgba(root.color.r, root.color.g, root.color.b, root.color.a * 0.62) : root.color
+      strokeColor: "transparent"
+      strokeWidth: 0
+      PathSvg { path: root.visors[root.mood] || root.visors["ready"] }
     }
   }
 }

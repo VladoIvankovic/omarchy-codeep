@@ -16,7 +16,7 @@ starts it in a terminal with your prompt.
 |---|---|
 | No Codeep running | dim |
 | One is running and idle | normal |
-| One is working | the four chevrons light up one after the other, about two steps a second; with the animation off, one chevron stays lit and the other three are dimmed |
+| One is working | the cursor after the chevron blinks from one tile to the other, about two steps a second; with the animation off, one cursor tile stays lit and the other is dimmed |
 | One waits for an approval or has a question | the bar's urgent colour |
 
 Left click opens the panel, right click starts Codeep in a terminal, middle
@@ -24,7 +24,9 @@ click refreshes. The tooltip says what is going on.
 
 **In the panel**:
 
-- the mascot and a line saying what Codeep is doing;
+- Deep Bot, Codeep's mascot, and a line saying what Codeep is doing. Its eyes
+  follow the state: asleep when nothing runs, open when Codeep is idle or waits
+  for you, thinking and coding in turn while it works;
 - **Usage**: tokens and prompts today and over the last seven days, and tokens
   per model (today's, or all time while nothing was used today), from
   `codeep usage --json`. Refreshed when the panel opens and every 60 seconds
@@ -40,10 +42,11 @@ click refreshes. The tooltip says what is going on.
   when there is more than fits.
 
 Colours come from the shell's own theme tokens, so it reads on a light theme as
-on a dark one. The mark is Codeep's logo (`Codeep.svg`) and the header's mascot
-is the website's, drawn in the theme's accent colour; `assets/` has both as
-SVG, in one colour that follows the text (`currentColor`) and the mascot in its
-own red.
+on a dark one. The mark is Codeep 4's logo (`Codeep.svg`, a prompt: a chevron
+and a cursor) and the header's mascot is Deep Bot as codeep.dev draws it, in
+the theme's accent colour with its visor cut out; `assets/` has both as SVG, in
+one colour that follows the text (`currentColor`), and Deep Bot in its own
+colours.
 
 ## Requirements
 
@@ -200,7 +203,7 @@ boolean). A value of the wrong kind falls back to the default.
 | `hideWhenIdle` | `false` | Take the mark off the bar while no Codeep runs. `omarchy-shell codeep.agent toggle` still opens the panel. |
 | `refreshIntervalSec` | `60` | How often usage is read while the panel is open (15 to 3600). |
 | `statusIntervalSec` | `3` | How often to look for running Codeep (1 to 60). |
-| `animate` | `true` | Step the mark while Codeep works. Off holds one chevron lit instead. |
+| `animate` | `true` | Blink the mark's cursor while Codeep works. Off holds one cursor tile lit instead. |
 | `codeepPath` | | The Codeep binary, when it is not on the shell's PATH or in `~/.local/share/mise/shims`, `~/.local/bin`, `/usr/local/bin`, `/usr/bin`. Not a mise shim or launcher script: those are never run at all (see below). |
 
 ```bash
@@ -358,7 +361,7 @@ What that does and does not give you, precisely:
   Omarchy versions that have it; 4.0.4 has not, and there the `animate` setting
   is the control. The animation is about two steps a second, only while Codeep
   works and the mark is visible, and nothing moves otherwise; without it,
-  "working" is one chevron lit and three dimmed.
+  "working" is one cursor tile lit and the other dimmed.
 - With several Codeep running, the bar shows the most urgent state: waiting,
   then working, then idle.
 

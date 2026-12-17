@@ -1,16 +1,17 @@
 import QtQuick
 import QtQuick.Shapes
 
-// Codeep's logo in one colour: four corner brackets and four chevrons on the
-// 960 x 960 grid of Codeep.svg. Drawn as a Shape so the colour is whatever the
-// bar's foreground is at the moment — an Image of an SVG cannot be recoloured.
-// The same path data is in assets/logo-mono.svg (test/package.test.mjs keeps
-// the two together).
+// Codeep's logo in one colour: the prompt mark of Codeep.svg (Codeep 4), a
+// chevron of five tiles and a cursor of two, on its 961 x 961 grid. Drawn as a
+// Shape so the colour is whatever the bar's foreground is at the moment — an
+// Image of an SVG cannot be recoloured. The same path data is in
+// assets/logo-mono.svg (test/package.test.mjs keeps the two together).
 //
-// `lit` is the "working" cue: -1 paints the four chevrons the same; 0..3 paints
-// that chevron at full strength and the others dimmed, so a timer stepping it
-// turns the mark into a small clockwise chase. The caller steps it a few times
-// a second, not every frame.
+// `lit` is the "working" cue: -1 paints every tile the same; otherwise the
+// chevron stays whole and one cursor tile is at full strength while the other
+// is dimmed (an even `lit` lights the first, an odd one the second), so a
+// timer stepping it makes the cursor blink from tile to tile. The caller steps
+// it a few times a second, not every frame.
 Item {
   id: root
 
@@ -22,47 +23,36 @@ Item {
   implicitHeight: 16
 
   function tone(index) {
-    var a = root.lit < 0 || root.lit === index ? 1 : root.dimmed
+    var a = root.lit < 0 || root.lit % 2 === index ? 1 : root.dimmed
     return Qt.rgba(root.color.r, root.color.g, root.color.b, root.color.a * a)
   }
 
   Shape {
-    width: 960
-    height: 960
-    scale: root.width / 960
+    width: 961
+    height: 961
+    scale: root.width / 961
     transformOrigin: Item.TopLeft
-    // Curve-based fill is anti-aliased without MSAA; the mark is mostly diagonals.
     preferredRendererType: Shape.CurveRenderer
 
+    // The chevron: five tiles stepping in to the tip and back out.
     ShapePath {
       fillColor: root.color
       strokeColor: "transparent"
       strokeWidth: 0
-      PathSvg { path: "M0 0H312V104H104V312H0Z M960 0V312H856V104H648V0Z M960 960H648V856H856V648H960Z M0 960V648H104V856H312V960Z" }
+      PathSvg { path: "M 114 175 L 236.166672 175 L 236.166672 297.166687 L 114 297.166687 Z M 236.166672 297.166687 L 358.333344 297.166687 L 358.333344 419.333313 L 236.166672 419.333313 Z M 358.333344 419.333313 L 480.5 419.333313 L 480.5 541.5 L 358.333344 541.5 Z M 236.166672 541.5 L 358.333344 541.5 L 358.333344 663.666626 L 236.166672 663.666626 Z M 114 663.666626 L 236.166672 663.666626 L 236.166672 785.833313 L 114 785.833313 Z" }
     }
+    // The cursor, one tile at a time.
     ShapePath {
       fillColor: root.tone(0)
       strokeColor: "transparent"
       strokeWidth: 0
-      PathSvg { path: "M480 0L645 165L571.461 238.539L480 147.078L388.539 238.539L315 165Z" }
+      PathSvg { path: "M 602.666687 663.666626 L 724.833313 663.666626 L 724.833313 785.833313 L 602.666687 785.833313 Z" }
     }
     ShapePath {
       fillColor: root.tone(1)
       strokeColor: "transparent"
       strokeWidth: 0
-      PathSvg { path: "M960 480L795 645L721.461 571.461L812.922 480L721.461 388.539L795 315Z" }
-    }
-    ShapePath {
-      fillColor: root.tone(2)
-      strokeColor: "transparent"
-      strokeWidth: 0
-      PathSvg { path: "M480 960L315 795L388.539 721.461L480 812.922L571.461 721.461L645 795Z" }
-    }
-    ShapePath {
-      fillColor: root.tone(3)
-      strokeColor: "transparent"
-      strokeWidth: 0
-      PathSvg { path: "M0 480L165 315L238.539 388.539L147.078 480L238.539 571.461L165 645Z" }
+      PathSvg { path: "M 724.833313 663.666626 L 847 663.666626 L 847 785.833313 L 724.833313 785.833313 Z" }
     }
   }
 }

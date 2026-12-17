@@ -63,7 +63,7 @@
         "key": "animate",
         "type": "boolean",
         "label": "Animate while working",
-        "description": "Step the mark while Codeep works. Off holds one chevron lit instead of moving. The shell's own reduced-motion switch is honoured where it exists.",
+        "description": "Blink the mark's cursor while Codeep works. Off holds one cursor tile lit instead of moving. The shell's own reduced-motion switch is honoured where it exists.",
         "defaultValue": true
       },
       {
