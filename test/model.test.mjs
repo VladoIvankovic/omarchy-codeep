@@ -416,44 +416,49 @@ test('cleanPrompt: no NUL, trimmed, at most 4,000 characters, never half a surro
   assert.equal(M.cleanPrompt('x'.repeat(3998) + '\u{1F680}').length, 4000);
 });
 
-test('PROMPT_FILE_MIN_CODEEP is 3.12.1, and supportsPromptFile says who has --prompt-file', () => {
-  assert.deepEqual(M.PROMPT_FILE_MIN_CODEEP, [3, 12, 1]);
-  assert.equal(M.supportsPromptFile([3, 12, 1]), true);
-  assert.equal(M.supportsPromptFile([3, 12, 2]), true);
-  assert.equal(M.supportsPromptFile([3, 13, 0]), true);
-  assert.equal(M.supportsPromptFile([4, 0, 0]), true);
-  assert.equal(M.supportsPromptFile([3, 12, 0]), false);
-  assert.equal(M.supportsPromptFile([3, 11, 9]), false);
-  assert.equal(M.supportsPromptFile([2, 99, 99]), false);
-  assert.equal(M.supportsPromptFile(null), false);
-  assert.equal(M.supportsPromptFile(undefined), false);
-  // `usage` and the prompt file have their own floors.
+test('ASK_MIN_CODEEP is 4.0.0, and supportsAsk says which Codeep an Ask may go to', () => {
+  assert.deepEqual(M.ASK_MIN_CODEEP, [4, 0, 0]);
+  assert.equal(M.supportsAsk([4, 0, 0]), true);
+  assert.equal(M.supportsAsk([4, 0, 1]), true);
+  assert.equal(M.supportsAsk([4, 1, 0]), true);
+  assert.equal(M.supportsAsk([5, 0, 0]), true);
+  // 3.x has --prompt-file (from 3.12.1) but keeps prompt words where other users can read them.
+  assert.equal(M.supportsAsk([3, 99, 99]), false);
+  assert.equal(M.supportsAsk([3, 14, 0]), false);
+  assert.equal(M.supportsAsk([3, 12, 1]), false);
+  assert.equal(M.supportsAsk([3, 12, 0]), false);
+  assert.equal(M.supportsAsk(null), false);
+  assert.equal(M.supportsAsk(undefined), false);
+  // `usage` and the Ask field have their own floors.
   assert.deepEqual(M.MIN_CODEEP, [3, 11, 0]);
   assert.equal(M.versionAtLeast([3, 11, 0], M.MIN_CODEEP), true);
-  assert.equal(M.supportsPromptFile([3, 11, 0]), false);
+  assert.equal(M.supportsAsk([3, 11, 0]), false);
+  assert.equal(M.supportsPromptFile, undefined);
+  assert.equal(M.PROMPT_FILE_MIN_CODEEP, undefined);
 });
 
-test('promptGate: a prompt goes only to a real binary that has --prompt-file', () => {
-  assert.deepEqual(M.promptGate(true, [3, 12, 1]), { ok: true });
-  assert.deepEqual(M.promptGate(true, [3, 12, 2]), { ok: true });
-  const old = M.promptGate(true, [3, 12, 0]);
+test('promptGate: a prompt goes only to a real Codeep 4.0.0 or later', () => {
+  assert.deepEqual(M.promptGate(true, [4, 0, 0]), { ok: true });
+  assert.deepEqual(M.promptGate(true, [4, 2, 3]), { ok: true });
+  const old = M.promptGate(true, [3, 12, 1]);
   assert.equal(old.ok, false);
-  assert.equal(old.reason, 'Codeep 3.12.0 is too old to take the prompt privately: install 3.12.1 or later (README: Which Codeep). Nothing was started.');
-  assert.match(M.promptGate(true, [3, 10, 2]).reason, /^Codeep 3\.10\.2 is too old to take the prompt privately/);
+  assert.equal(old.reason, 'Codeep 3.12.1 is too old for the Ask field: install 4.0.0 or later (README: Which Codeep). Nothing was started.');
+  assert.match(M.promptGate(true, [3, 99, 99]).reason, /^Codeep 3\.99\.99 is too old for the Ask field/);
+  assert.match(M.promptGate(true, [3, 10, 2]).reason, /^Codeep 3\.10\.2 is too old for the Ask field/);
   // A launcher that would download Codeep is never started, so the Ask is
   // refused and pointed at the checked install, never at the launcher.
   const launcher = M.promptGate(false, null);
   assert.equal(launcher.ok, false);
-  assert.match(launcher.reason, /^No real Codeep was found \(a launcher is never started\)\. Install 3\.12\.1 \(README: Which Codeep\)\. Nothing was started\.$/);
+  assert.match(launcher.reason, /^No real Codeep was found \(a launcher is never started\)\. Install 4\.0\.0 \(README: Which Codeep\)\. Nothing was started\.$/);
   assert.doesNotMatch(launcher.reason, /run it once|right click|mise/i);
-  assert.equal(M.promptGate(false, [3, 12, 1]).ok, false);
+  assert.equal(M.promptGate(false, [4, 0, 0]).ok, false);
   // A version that was not read is not a version that has it.
   const unknown = M.promptGate(true, null);
   assert.equal(unknown.ok, false);
   assert.match(unknown.reason, /^Codeep did not say its version, so the prompt was not handed over\./);
   assert.match(unknown.reason, /Nothing was started/);
-  assert.equal(M.promptGate(true, 'v3.12.1').ok, false);
-  assert.equal(M.promptGate('yes', [3, 12, 1]).ok, false);
+  assert.equal(M.promptGate(true, 'v4.0.0').ok, false);
+  assert.equal(M.promptGate('yes', [4, 0, 0]).ok, false);
 });
 
 test('promptFileTemplate: mktemp in the runtime directory, or nothing', () => {
@@ -704,22 +709,22 @@ test('every refusal of an Ask fits the three lines the panel gives it', () => {
   // The launch notice is three lines of caption text in a 340 px card: about 47
   // columns, so a reason past ~130 characters loses its end ("Nothing was started.").
   for (const reason of [M.promptGate(false, null).reason, M.promptGate(true, null).reason,
-    M.promptGate(true, [3, 12, 0]).reason, M.promptGate(true, [3, 10, 10]).reason]) {
+    M.promptGate(true, [3, 12, 1]).reason, M.promptGate(true, [3, 10, 10]).reason]) {
     assert.ok(reason.length <= 130, reason.length + ': ' + reason);
     assert.match(reason, /Nothing was started\.$/);
   }
 });
 
 test('the install hint the plugin names points to the checked install of the reviewed Codeep', () => {
-  assert.equal(M.REVIEWED_CODEEP, '3.12.1');
-  assert.equal(M.INSTALL_HINT, 'see "Which Codeep" at github.com/VladoIvankovic/omarchy-codeep: Codeep 3.12.1, checked against its digest');
+  assert.equal(M.REVIEWED_CODEEP, '4.0.0');
+  assert.equal(M.INSTALL_HINT, 'see "Which Codeep" at github.com/VladoIvankovic/omarchy-codeep: Codeep 4.0.0, checked against its digest');
   // A hint, not a command: nothing the panel tells you to run skips the digest.
   assert.doesNotMatch(M.INSTALL_HINT, /mise|curl|github:/);
   // The reviewed version is one the plugin itself accepts for the Ask field.
-  assert.equal(M.supportsPromptFile(M.parseVersion('Codeep v' + M.REVIEWED_CODEEP)), true);
+  assert.equal(M.supportsAsk(M.parseVersion('Codeep v' + M.REVIEWED_CODEEP)), true);
   // No notice sends you to `mup`, which would not move a pinned install.
-  for (const reason of [M.promptGate(true, [3, 12, 0]).reason, M.promptGate(true, null).reason]) {
+  for (const reason of [M.promptGate(true, [3, 12, 1]).reason, M.promptGate(true, null).reason]) {
     assert.doesNotMatch(reason, /\bmup\b/);
-    assert.match(reason, /3\.12\.1/);
+    assert.match(reason, /4\.0\.0/);
   }
 });

@@ -30,11 +30,15 @@ var MIN_CODEEP = [3, 11, 0]
 // version pins the version but not the file, and a release on GitHub can be
 // replaced. The plugin itself never downloads, installs or updates Codeep, and
 // never starts anything that would.
-var REVIEWED_CODEEP = "3.12.1"
+var REVIEWED_CODEEP = "4.0.0"
 var INSTALL_HINT = "see \"Which Codeep\" at github.com/VladoIvankovic/omarchy-codeep: Codeep " + REVIEWED_CODEEP + ", checked against its digest"
-// `codeep --prompt-file <path>`. Before it Codeep knows neither word: the flag
-// is ignored, the path is a stray word, and it starts without the prompt.
-var PROMPT_FILE_MIN_CODEEP = [3, 12, 1]
+// The oldest Codeep the Ask field hands a prompt to. `--prompt-file <path>`
+// came in 3.12.1 (before it the flag is ignored, the path is a stray word, and
+// Codeep starts without the prompt), but 3.x also keeps a prompt where other
+// users of the machine can read it (an audit excerpt, a desktop notification)
+// and a key in a settings file they can read. 4.0.0 is the first release
+// without those, so it is the floor.
+var ASK_MIN_CODEEP = [4, 0, 0]
 // What the Ask field may hand over, in characters.
 var MAX_PROMPT_CHARS = 4000
 // How long a prompt file may sit unread before the plugin removes it itself.
@@ -380,9 +384,9 @@ function versionText(v) {
   return v ? v[0] + "." + v[1] + "." + v[2] : ""
 }
 
-// Whether a parsed version of Codeep can take its prompt from a file.
-function supportsPromptFile(v) {
-  return versionAtLeast(v, PROMPT_FILE_MIN_CODEEP)
+// Whether a parsed version of Codeep may be handed an Ask prompt.
+function supportsAsk(v) {
+  return versionAtLeast(v, ASK_MIN_CODEEP)
 }
 
 // The directories to look for `codeep` in, in the order a shell would: PATH as
@@ -485,7 +489,7 @@ function forSystemdRun(word) {
 // the prompt never becomes a word. It is written to a file that only this user
 // can open (`mktemp` makes it with mode 0600 in $XDG_RUNTIME_DIR, a 0700
 // tmpfs), and only the file's path goes on the command line:
-// `codeep --prompt-file <path>` (Codeep 3.12.1). Codeep removes the file when
+// `codeep --prompt-file <path>` (Codeep 3.12.1 and later). Codeep removes the file when
 // it has read it. An environment variable would be private too, but a terminal
 // that runs as a single instance starts its child from the server's
 // environment, so it would not arrive.
@@ -595,10 +599,10 @@ function promptGate(realBinary, version) {
   if (!Array.isArray(version)) {
     return { ok: false, reason: "Codeep did not say its version, so the prompt was not handed over. Install " + REVIEWED_CODEEP + " (README: Which Codeep). Nothing was started." }
   }
-  if (!supportsPromptFile(version)) {
+  if (!supportsAsk(version)) {
     return {
       ok: false,
-      reason: "Codeep " + versionText(version) + " is too old to take the prompt privately: install " + REVIEWED_CODEEP + " or later (README: Which Codeep). Nothing was started."
+      reason: "Codeep " + versionText(version) + " is too old for the Ask field: install " + versionText(ASK_MIN_CODEEP) + " or later (README: Which Codeep). Nothing was started."
     }
   }
   return { ok: true }

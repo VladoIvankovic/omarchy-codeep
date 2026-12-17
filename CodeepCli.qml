@@ -21,9 +21,8 @@ import "Model.js" as Model
 //             before that Codeep ignores words it does not know, so
 //             `codeep usage --json` would start the chat instead of failing.
 //             A launch with a prompt asks it too (resolve(true)), afresh for
-//             that Ask: the prompt goes to Codeep in a file (`--prompt-file`,
-//             3.12.1), which an older one would ignore and start without the
-//             prompt. If a step fails before that fresh answer, no version is
+//             that Ask: the prompt goes only to Codeep 4.0.0 or later
+//             (Model.ASK_MIN_CODEEP), in a file (`--prompt-file`). If a step fails before that fresh answer, no version is
 //             left standing and the gate in Widget.qml refuses.
 //   usage     `codeep usage --json`, one JSON document, validated by
 //             Model.parseUsage.
@@ -98,7 +97,7 @@ Item {
     // was last asked: look again from the start. Codeep may have been set up or
     // updated since, and a version manager's path moves with the version.
     if (root.step === "" && (root.binary === ""
-        || (root.wantVersion && !Model.supportsPromptFile(root.versionParts)))) {
+        || (root.wantVersion && !Model.supportsAsk(root.versionParts)))) {
       root.forget()
     }
     root.pump()

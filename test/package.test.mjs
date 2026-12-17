@@ -214,7 +214,7 @@ test('the version gate comes before any file is made, and a launcher never gets 
   assert.match(cli, /root\.wantVersion && !root\.versionFresh/);
   assert.match(cli, /root\.start\("version", Model\.probeArgv\(root\.binary, \["--version"\]\), 10\)/);
   // Too old, or not known, is looked at again at the next Ask: Codeep may have been updated.
-  assert.match(cli, /!Model\.supportsPromptFile\(root\.versionParts\)/);
+  assert.match(cli, /!Model\.supportsAsk\(root\.versionParts\)/);
 });
 
 test('every step of an Ask is under timeout, and its files are cleaned on every way out', () => {
@@ -318,30 +318,26 @@ test('the README says what is true of the files and of the size', () => {
   assert.ok(Math.abs(lines - Number(stated[1].replace(/,/g, ''))) <= 100, `README says ${stated[1]}, the files have ${lines}`);
   // The version of the package is the version the README's requirements are written for.
   const m = JSON.parse(read('manifest.json'));
-  assert.equal(m.version, '1.1.4');
-  assert.match(readme, /3\.12\.1/);
+  assert.equal(m.version, '1.2.0');
+  assert.match(readme, /Codeep \*\*4\.0\.0\*\*/);
 });
 
-test('the README makes the Codeep settings a required step before the first Ask', () => {
+test('the README asks for Codeep 4 for the Ask field and says what an upgrade from 3.x leaves behind', () => {
   const readme = read('README.md');
-  // A section of its own, ahead of the Settings table, that the Requirements point to.
-  const at = readme.indexOf('## Required setup before the first Ask');
-  assert.ok(at > 0, 'the section exists');
-  assert.ok(at < readme.indexOf('## Settings'), 'it comes before the plugin\'s own Settings');
+  // The 3.12.1 setup steps are gone: Codeep 4 needs none of them.
+  assert.doesNotMatch(readme, /Required setup before the first Ask|What this does not cover|Two exceptions/);
+  assert.doesNotMatch(readme, /chmod 700 ~\/\.config\/codeep-nodejs|`\/audit off`/);
+  // The Requirements name 4.0.0 for the Ask field and point to the upgrade note.
+  const req = readme.slice(readme.indexOf('## Requirements'), readme.indexOf('## Which Codeep'));
+  assert.match(req, /\*\*Codeep 4\.0\.0 or later\*\* for the Ask field/);
+  assert.match(req, /\(#upgrading-from-codeep-3x\)/);
+  assert.match(req, /A provider set up in Codeep/);
+  // The upgrade note: old audit files and the settings file.
+  const at = readme.indexOf('## Upgrading from Codeep 3.x');
+  assert.ok(at > 0 && at < readme.indexOf('## Settings'));
   const section = readme.slice(at, readme.indexOf('\n## ', at + 1));
-  assert.match(readme.slice(0, at), /Required setup before the first Ask/, 'the Requirements point to it');
-  // The three steps, with the exact words Codeep 3.12.1 shows.
-  assert.match(section, /`\/settings`[\s\S]*\*\*Desktop notifications\*\*[\s\S]*\*\*Off\*\*/);
-  assert.match(section, /\*\*Audit record Off\.\*\* Run `\/audit off`/);
-  assert.match(section, /chmod 700 ~\/\.config\/codeep-nodejs/);
-  // It says the plugin neither writes nor reads Codeep's settings, and what it does not cover.
-  assert.match(section, /never writes Codeep's settings/);
-  assert.match(section, /does not read them either/);
-  assert.match(section, /`@web <url>`/);
-  assert.match(section, /intelligence\.json/);
-  // The other sections send the reader there instead of repeating a weaker instruction.
-  assert.match(readme, /do step 1 of "Required setup before the first Ask"/);
-  assert.match(readme, /Two exceptions\s+come from Codeep itself/);
+  assert.match(section, /Delete\s+`\.codeep\/audit\/`/);
+  assert.match(section, /start\s+`codeep` once after the upgrade/);
   // The plugin still never touches Codeep's settings file: no reference in the code.
   for (const file of [...qmlFiles, 'Model.js']) {
     assert.doesNotMatch(read(file), /codeep-nodejs|desktopNotifications|auditLog/, file);
@@ -361,7 +357,7 @@ test('the README installs exactly the file it checked against the reviewed diges
   const cli = read('CodeepCli.qml');
   // The panel's hint is the model's, and points to that section, not to a command.
   assert.match(cli, /readonly property string installHint: Model\.INSTALL_HINT/);
-  assert.match(read('Model.js'), /var REVIEWED_CODEEP = "3\.12\.1"/);
+  assert.match(read('Model.js'), /var REVIEWED_CODEEP = "4\.0\.0"/);
   assert.match(readme, /^## Which Codeep$/m);
   for (const arch of ['x86_64', 'aarch64']) {
     const asset = `codeep-linux-${arch}.tar.gz`;
@@ -372,7 +368,7 @@ test('the README installs exactly the file it checked against the reviewed diges
     // One line, in a subshell of its own: download, check THAT file against THAT
     // digest, and only then (`&&`, never `;` or a second command) unpack it and
     // install the same file; the temporary folder goes either way.
-    const line = '(d=$(mktemp -d) && cd "$d" && curl -fLO https://github.com/VladoIvankovic/Codeep/releases/download/v3.12.1/' + asset +
+    const line = '(d=$(mktemp -d) && cd "$d" && curl -fLO https://github.com/VladoIvankovic/Codeep/releases/download/v4.0.0/' + asset +
       ' && echo "' + digest + '  ' + asset + '" | sha256sum -c - && tar -xzf ' + asset +
       ' && install -Dm755 codeep-linux-' + arch + ' ~/.local/bin/codeep; rc=$?; [ -n "$d" ] && rm -rf -- "$d"; exit $rc)';
     assert.ok(readme.split('\n').includes(line), 'checked install line for ' + arch);
@@ -404,7 +400,7 @@ test('the README installs exactly the file it checked against the reviewed diges
   const rows = readme.split('\n').filter(l => /^\| .*(Install it|Install Codeep|Update it|Reinstall it):/.test(l));
   assert.ok(rows.length >= 4, 'troubleshooting rows that say how to install');
   // The hint as the panel shows it (model.test.mjs pins Model.INSTALL_HINT to the same words).
-  const hint = 'see "Which Codeep" at github.com/VladoIvankovic/omarchy-codeep: Codeep 3.12.1, checked against its digest';
+  const hint = 'see "Which Codeep" at github.com/VladoIvankovic/omarchy-codeep: Codeep 4.0.0, checked against its digest';
   for (const row of rows) assert.ok(row.includes(hint), row.slice(0, 80));
   // Nowhere an unpinned install, and no "mup" as the way to update.
   for (const file of ['README.md', 'CodeepCli.qml', 'Widget.qml', 'Model.js']) {
@@ -412,8 +408,8 @@ test('the README installs exactly the file it checked against the reviewed diges
     assert.doesNotMatch(read(file), /Update: `mup`|Update it: mup|update it \(mup\)|Run `mup`/, file);
   }
   // The digests of the reviewed Linux assets (the files hashed, and equal to what GitHub reports).
-  const x86 = '3a0e82181f3a59857fe9103d438c09744cd86879ff09f746a3867e4fb7c7e992';
-  const arm = '8cd989ef975c8abe4a797c122d3a68c5ce0447d7021ba0cb604045811498a19c';
+  const x86 = '4db98a5760f95224114df443ff33cc402ee4c4de09eb17f91fcd5b55097e8225';
+  const arm = '84dc587ab08d6f6d2f551f0a17917ac69565ffe62ce8e741315099de39083322';
   // Each twice: in the table, and in the install line that checks the file before it installs it.
   assert.equal(readme.split(x86).length - 1, 2);
   assert.equal(readme.split(arm).length - 1, 2);

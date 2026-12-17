@@ -34,7 +34,7 @@ click refreshes. The tooltip says what is going on.
 - **Ask Codeep…**: type a prompt and press Enter. A terminal opens running
   `codeep --prompt-file <path>`, in `~/Work` (a setting). Your prompt is not on
   that command line: it is in a private file, and only the file's path is (see
-  [Where your prompt goes](#where-your-prompt-goes)). It needs Codeep 3.12.1 or
+  [Where your prompt goes](#where-your-prompt-goes)). It needs Codeep 4.0.0 or
   later, and says so when yours is older. The header and this field stay put;
   usage, models and running sessions scroll (wheel, Up/Down, PageUp/PageDown)
   when there is more than fits.
@@ -50,19 +50,19 @@ own red.
 - Omarchy with the shell plugin host (Omarchy 4). Written and tested against
   the 4.0.4 package (Quickshell 0.3.1, Qt 6.11) and read against upstream's
   `quattro` branch of 2026-10-09.
-- **Codeep 3.11.0 or later** for the usage and the live status: earlier ones
-  have neither `codeep usage --json` nor the status files. **3.12.1 or later**
-  for the Ask field, which hands the prompt over with `codeep --prompt-file`;
-  before that Codeep ignores the flag and would start without it, so the
-  widget checks the version and starts nothing on an older one. Install the
+- **Codeep 4.0.0 or later** for the Ask field, which hands the prompt over with
+  `codeep --prompt-file`. Codeep 3.x is refused there: it keeps a few words of
+  a prompt where other users of the machine can read them (see [Upgrading from
+  Codeep 3.x](#upgrading-from-codeep-3x)), so the widget checks the version
+  for every Ask and starts nothing on an older one. Codeep 3.11.0 or later is
+  enough for the bar mark, the usage and the running sessions. Install the
   build this plugin was reviewed with, checked against its digest, as "Which
   Codeep" below shows. A newer Codeep works too; moving to one is a choice you
   make, not something `mup` does behind your back.
-- **Codeep set up as "Required setup before the first Ask" says, before you
-  use the Ask field:** Desktop notifications Off, the audit record Off, and
-  Codeep's settings folder closed to other users. These are required, not
-  advised: they are the places where a prompt, or a key, can reach other users
-  of the machine in Codeep 3.12.1.
+- **A provider set up in Codeep** before the first Ask: run `codeep` once in a
+  terminal. Codeep 4 ships no providers; its first start asks for one, and an
+  Ask that arrives before there is one opens that setup instead of sending
+  your prompt (the text is not sent anywhere).
 - Codeep's **Share live status with Omarchy plugins** setting (on by default,
   in `/settings`, shown on Omarchy only). With it off the bar mark stays dim
   and the panel lists nothing running; usage and Ask still work.
@@ -77,14 +77,14 @@ own red.
 This plugin never downloads, installs or updates Codeep, and never asks
 anything to: which `codeep` runs is yours to decide, and the plugin only asks
 it `--version` (and, from 3.11.0, `usage --json`). It was reviewed and tested
-with Codeep **3.12.1**, and these are the Linux builds of `v3.12.1` it was
+with Codeep **4.0.0**, and these are the Linux builds of `v4.0.0` it was
 reviewed with, hashed from the downloaded files and equal to what GitHub
 reports:
 
 | Asset | Size | SHA-256 |
 |---|---|---|
-| `codeep-linux-x86_64.tar.gz` | 43,800,474 | `3a0e82181f3a59857fe9103d438c09744cd86879ff09f746a3867e4fb7c7e992` |
-| `codeep-linux-aarch64.tar.gz` | 42,279,662 | `8cd989ef975c8abe4a797c122d3a68c5ce0447d7021ba0cb604045811498a19c` |
+| `codeep-linux-x86_64.tar.gz` | 53,141,688 | `4db98a5760f95224114df443ff33cc402ee4c4de09eb17f91fcd5b55097e8225` |
+| `codeep-linux-aarch64.tar.gz` | 51,641,915 | `84dc587ab08d6f6d2f551f0a17917ac69565ffe62ce8e741315099de39083322` |
 
 Install that build with the line for your machine (`uname -m`). In a temporary
 folder of its own it downloads the archive, checks it against the digest above
@@ -98,13 +98,13 @@ until the next reboot).
 x86_64:
 
 ```bash
-(d=$(mktemp -d) && cd "$d" && curl -fLO https://github.com/VladoIvankovic/Codeep/releases/download/v3.12.1/codeep-linux-x86_64.tar.gz && echo "3a0e82181f3a59857fe9103d438c09744cd86879ff09f746a3867e4fb7c7e992  codeep-linux-x86_64.tar.gz" | sha256sum -c - && tar -xzf codeep-linux-x86_64.tar.gz && install -Dm755 codeep-linux-x86_64 ~/.local/bin/codeep; rc=$?; [ -n "$d" ] && rm -rf -- "$d"; exit $rc)
+(d=$(mktemp -d) && cd "$d" && curl -fLO https://github.com/VladoIvankovic/Codeep/releases/download/v4.0.0/codeep-linux-x86_64.tar.gz && echo "4db98a5760f95224114df443ff33cc402ee4c4de09eb17f91fcd5b55097e8225  codeep-linux-x86_64.tar.gz" | sha256sum -c - && tar -xzf codeep-linux-x86_64.tar.gz && install -Dm755 codeep-linux-x86_64 ~/.local/bin/codeep; rc=$?; [ -n "$d" ] && rm -rf -- "$d"; exit $rc)
 ```
 
 aarch64:
 
 ```bash
-(d=$(mktemp -d) && cd "$d" && curl -fLO https://github.com/VladoIvankovic/Codeep/releases/download/v3.12.1/codeep-linux-aarch64.tar.gz && echo "8cd989ef975c8abe4a797c122d3a68c5ce0447d7021ba0cb604045811498a19c  codeep-linux-aarch64.tar.gz" | sha256sum -c - && tar -xzf codeep-linux-aarch64.tar.gz && install -Dm755 codeep-linux-aarch64 ~/.local/bin/codeep; rc=$?; [ -n "$d" ] && rm -rf -- "$d"; exit $rc)
+(d=$(mktemp -d) && cd "$d" && curl -fLO https://github.com/VladoIvankovic/Codeep/releases/download/v4.0.0/codeep-linux-aarch64.tar.gz && echo "84dc587ab08d6f6d2f551f0a17917ac69565ffe62ce8e741315099de39083322  codeep-linux-aarch64.tar.gz" | sha256sum -c - && tar -xzf codeep-linux-aarch64.tar.gz && install -Dm755 codeep-linux-aarch64 ~/.local/bin/codeep; rc=$?; [ -n "$d" ] && rm -rf -- "$d"; exit $rc)
 ```
 
 The plugin looks for `codeep` in the folders on its PATH first, then in
@@ -165,54 +165,27 @@ From a terminal or a key binding:
 omarchy-shell codeep.agent toggle      # open, close, show, hide, toggle, refresh
 ```
 
-## Required setup before the first Ask
+## Upgrading from Codeep 3.x
 
-Do this once, in Codeep, before you use the Ask field. The plugin cannot do it
-for you: it never writes Codeep's settings. It does not read them either (that
-file can hold your API keys), so it cannot tell whether you did. The bar mark
-and the usage need none of it; an Ask without it is not covered by what "Where
-your prompt goes" says.
+Codeep 3.x, which earlier versions of this plugin pinned, put a few words of a
+prompt where other users of the machine could read them: the first five plain
+words in the arguments of its desktop notification (`notify-send`), and the
+first 400 characters of every agent prompt in `.codeep/audit/*.jsonl`, a file
+of mode 0644. It also created its settings file, which holds your API keys
+when no system keyring is available, readable by other users. Codeep 4.0
+changed all three: no word of a prompt in a notification, no prompt in the
+audit record, and its private files at mode 0600 in folders of mode 0700. So
+the setup steps that earlier versions of this README required are gone.
 
-Codeep 3.12.1, the release this plugin was reviewed with, puts a few words of a
-prompt in two places that other users of the machine may be able to read, and
-creates its settings file readable by them (with the usual umask 022). All
-three are Codeep's own, and the
-first two are on by default on Omarchy. None of this is the plugin's doing, and
-each step below closes one of them.
+What 4.0 does not undo for you:
 
-1. **Desktop notifications Off.** Start `codeep` in any terminal, run
-   `/settings`, choose **Desktop notifications** and set it to **Off**. (The
-   notification runs `notify-send` with the first five plain words of the
-   prompt as arguments, which other users can read for as long as it runs.)
-   Codeep writes an explicit Off; with nothing set, Omarchy counts as On.
-2. **Audit record Off.** Run `/audit off`. (Codeep writes the first 400
-   characters of every agent prompt to `.codeep/audit/` in the project, in a
-   file other users can read when they can enter the project's folder.) Files
-   it has already written stay: delete `.codeep/audit/` in the projects where
-   you used Codeep before.
-3. **Settings folder closed.** Run `chmod 700 ~/.config/codeep-nodejs`
-   (`$XDG_CONFIG_HOME/codeep-nodejs` if you set that). Codeep creates its
-   settings file readable by other users, and when no system keyring is
-   available it keeps your API keys in that file. The folder's mode is what
-   holds, whatever the file's mode is. If `codeep` warns that the system
-   keychain is unavailable, install a keyring (`gnome-keyring` or another
-   Secret Service) as well.
-
-Check: `/settings` shows **Desktop notifications** Off, and `/audit off`
-answers "Audit recording off". Codeep's settings are one file for all projects,
-`config.json` in that folder, so this is done once per user, not per project.
-
-What this does not cover, in Codeep 3.12.1 (fixes are planned for Codeep 4.0,
-which this plugin will pin once it is released; until then they are there):
-
-- A request that is retried after a failure looks up the provider again. If you
-  switch provider with `/provider` while a request is retrying, the key of the
-  first provider can go to the second. Do not switch while a reply is pending.
-- A `.codeep/intelligence.json` that is a symbolic link is followed outside the
-  project. Do not open a folder you do not trust with Codeep.
-- A file you attach to a chat message is searched for `@web <url>` lines, and
-  such a line makes Codeep fetch that address, local ones included. Do not
-  attach files you do not trust.
+- **Audit files a 3.x Codeep already wrote** keep their prompt excerpts. Delete
+  `.codeep/audit/` in the projects where you used Codeep 3.x (Codeep 4 starts
+  new files without the prompt).
+- **Files a 3.x Codeep left open** are tightened when Codeep 4 next writes
+  them, not before. Codeep 4 tightens its settings file
+  (`~/.config/codeep-nodejs/config.json`) and folder as it opens them, so start
+  `codeep` once after the upgrade, before the first Ask.
 
 ## Settings
 
@@ -240,11 +213,12 @@ omarchy bar set codeep.agent workDir ~/Code
 It reads:
 
 - `$XDG_STATE_HOME/codeep/sessions/*.json` (default `~/.local/state/codeep/`),
-  the small files Codeep 3.11 keeps while it runs: pid, project, state, a short
-  task label, provider and model. The task label is the first five plain words
-  of what you asked (at most 48 characters, paths and file names left out),
-  which is how Codeep itself names a run in a notification: a few words of a
-  prompt can be there, and no answer, command line or file content.
+  the small files Codeep (3.11 and later) keeps while it runs: pid, project,
+  state, a short task label, provider and model. The task label is the first
+  five plain words of what you asked (at most 48 characters, paths and file
+  names left out): a few words of a prompt can be there, and no answer, command
+  line or file content. Codeep 4 writes these files with mode 0600 in a folder
+  of mode 0700, so only you can read them.
 - `/proc`, to see which pids are alive (and `/proc/self/status` for its own uid).
 - What `codeep --version` and `codeep usage --json` print. Usage comes through
   that command and nothing else: the plugin never opens Codeep's ledger or its
@@ -353,42 +327,23 @@ environment, so it would never arrive.
 What that does and does not give you, precisely:
 
 - Other users of the machine cannot read your prompt from the terminal's or
-  Codeep's command line, which is all this plugin controls. **Two exceptions
-  come from Codeep itself, not from the plugin:** its desktop notification and
-  its audit record; "Required setup before the first Ask" switches both off.
+  Codeep's command line, which is all this plugin controls. Codeep 4, which the
+  Ask field requires, keeps no word of it where they can read it either (see
+  below).
 - The file is private to your user and lives for a second or two. It is not
   hidden from root, and not from a process running as you, for as long as it
   exists.
 - It is only the transport. Once Codeep has the prompt it is part of the session
-  Codeep saves (the project's `.codeep/sessions` or `~/.codeep/sessions`), its
-  first 400 characters go in Codeep's audit log (`.codeep/audit/`, on by
-  default, in a file other users can read when they can enter the project's
-  folder), and its first five plain words name the run in the status file and
-  in the notification when it ends. Those are Codeep's, not this plugin's, and
-  their permissions are Codeep's. The notification (a command line) and the
-  audit log (a file) are the two that reach other users; read on.
-- A launch with a prompt needs a real Codeep 3.12.1 or later. The launcher
+  Codeep saves (the project's `.codeep/sessions` or `~/.codeep/sessions`), and
+  its first five plain words name the run in the status file. Those are
+  Codeep's, not this plugin's, and their permissions are Codeep's: in Codeep 4,
+  files of mode 0600 in folders of mode 0700. Its audit record
+  (`.codeep/audit/`) no longer holds the prompt, and its desktop notification
+  says only that a run finished or needs you, and how long it took.
+- A launch with a prompt needs a real Codeep 4.0.0 or later. The launcher
   script `omarchy-mise-install` leaves behind is never started, bare or with a
   prompt: it cannot be asked its version, the prompt could not be handed to it
   privately, and what it downloads is not checked against the reviewed digests.
-
-### Codeep's desktop notification
-
-Codeep 3.12.1, the release this plugin was reviewed with, can show a desktop
-notification when a run that has taken 30 seconds or more ends or needs you
-while its terminal does not have the focus (on Hyprland), and on Omarchy it is
-on unless you turn it off. It runs `notify-send` with the notification's text
-as arguments, and that text names the run by the **first five plain words of
-your prompt** (at most 48 characters, paths and file names left out). For the
-moment `notify-send` runs, those words are on a command line that other users of
-the machine can read, the same way the prompt itself used to be. This is
-Codeep's behaviour, started by Codeep and not by this plugin; the plugin
-cannot switch it off, because it never writes Codeep's settings.
-
-To close it, do step 1 of "Required setup before the first Ask" (`/settings`,
-**Desktop notifications**, Off; the key is `desktopNotifications` in Codeep's
-config). The bar mark and the panel do not need it. Codeep 4.0 no longer puts any word
-of a prompt in a notification.
 
 ## Good to know
 
@@ -411,14 +366,14 @@ of a prompt in a notification.
 
 | The panel says | What to do |
 |---|---|
-| Codeep is not installed. Install it: see "Which Codeep" at github.com/VladoIvankovic/omarchy-codeep: Codeep 3.12.1, checked against its digest | Install it as [Which Codeep](#which-codeep) shows. If it is installed somewhere unusual, set `codeepPath`. |
-| Found only a launcher, which this plugin never starts. Install Codeep: see "Which Codeep" at github.com/VladoIvankovic/omarchy-codeep: Codeep 3.12.1, checked against its digest | Install Codeep as [Which Codeep](#which-codeep) shows: it replaces a launcher in `~/.local/bin`. If `codeepPath` points at a launcher, point it at `~/.local/bin/codeep`. |
-| No real Codeep was found (a launcher is never started). Install 3.12.1 (README: Which Codeep). Nothing was started. | The same, said to an Ask (when the binary changed between two steps, too). Your text stays in the field. |
-| Codeep did not say its version, so the prompt was not handed over. Install 3.12.1 (README: Which Codeep). Nothing was started. | `codeep --version` failed for this Ask. Install it as [Which Codeep](#which-codeep) shows. Your text stays in the field. |
-| Codeep did not say its version (exit N). Reinstall it: see "Which Codeep" at github.com/VladoIvankovic/omarchy-codeep: Codeep 3.12.1, checked against its digest | The file that was found is not a working Codeep. Install it as [Which Codeep](#which-codeep) shows, or point `codeepPath` at the right one. |
+| Codeep is not installed. Install it: see "Which Codeep" at github.com/VladoIvankovic/omarchy-codeep: Codeep 4.0.0, checked against its digest | Install it as [Which Codeep](#which-codeep) shows. If it is installed somewhere unusual, set `codeepPath`. |
+| Found only a launcher, which this plugin never starts. Install Codeep: see "Which Codeep" at github.com/VladoIvankovic/omarchy-codeep: Codeep 4.0.0, checked against its digest | Install Codeep as [Which Codeep](#which-codeep) shows: it replaces a launcher in `~/.local/bin`. If `codeepPath` points at a launcher, point it at `~/.local/bin/codeep`. |
+| No real Codeep was found (a launcher is never started). Install 4.0.0 (README: Which Codeep). Nothing was started. | The same, said to an Ask (when the binary changed between two steps, too). Your text stays in the field. |
+| Codeep did not say its version, so the prompt was not handed over. Install 4.0.0 (README: Which Codeep). Nothing was started. | `codeep --version` failed for this Ask. Install it as [Which Codeep](#which-codeep) shows. Your text stays in the field. |
+| Codeep did not say its version (exit N). Reinstall it: see "Which Codeep" at github.com/VladoIvankovic/omarchy-codeep: Codeep 4.0.0, checked against its digest | The file that was found is not a working Codeep. Install it as [Which Codeep](#which-codeep) shows, or point `codeepPath` at the right one. |
 | The work folder ~/Work does not exist, so an unattended run was not started | Create the folder, or `omarchy bar set codeep.agent workDir <folder>`. |
-| Codeep 3.10.2 is too old: usage needs 3.11.0 or later. Update it: see "Which Codeep" at github.com/VladoIvankovic/omarchy-codeep: Codeep 3.12.1, checked against its digest | Install 3.12.1 as [Which Codeep](#which-codeep) shows. |
-| Codeep 3.12.0 is too old to take the prompt privately: install 3.12.1 or later (README: Which Codeep). Nothing was started. | Install 3.12.1 as [Which Codeep](#which-codeep) shows. Your text stays in the field, and nothing was started. |
+| Codeep 3.10.2 is too old: usage needs 3.11.0 or later. Update it: see "Which Codeep" at github.com/VladoIvankovic/omarchy-codeep: Codeep 4.0.0, checked against its digest | Install 4.0.0 as [Which Codeep](#which-codeep) shows. |
+| Codeep 3.12.1 is too old for the Ask field: install 4.0.0 or later (README: Which Codeep). Nothing was started. | Install 4.0.0 as [Which Codeep](#which-codeep) shows, and read [Upgrading from Codeep 3.x](#upgrading-from-codeep-3x). Your text stays in the field, and nothing was started. |
 | There is no private place for the prompt ($XDG_RUNTIME_DIR is not set). Nothing was started. | The shell has no `XDG_RUNTIME_DIR`; a login session sets it. Restart the shell from one (`omarchy-restart-shell`). |
 | Could not make a private file for the prompt / write the prompt to its private file. Nothing was started. | `$XDG_RUNTIME_DIR` is full or not writable: look at `df -h "$XDG_RUNTIME_DIR"`. |
 | Codeep did not answer in time. Nothing was started. | A step took more than 30 seconds. Try again. |
