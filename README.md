@@ -50,9 +50,9 @@ colours.
 
 ## Requirements
 
-- Omarchy with the shell plugin host (Omarchy 4). Written and tested against
-  the 4.0.4 package (Quickshell 0.3.1, Qt 6.11) and read against upstream's
-  `quattro` branch of 2026-10-09.
+- Omarchy with the shell plugin host (Omarchy 4). Written against the 4.0.4
+  package (Quickshell 0.3.1, Qt 6.11); version 1.2.0 tested on Omarchy 4.6.1
+  (Quickshell 0.3.2, Qt 6.12).
 - **Codeep 4.0.0 or later** for the Ask field, which hands the prompt over with
   `codeep --prompt-file`. Codeep 3.x is refused there: it keeps a few words of
   a prompt where other users of the machine can read them (see [Upgrading from
@@ -358,8 +358,8 @@ What that does and does not give you, precisely:
   process (checked at every scan). Codeep removes the file itself the next time
   it starts.
 - The shell's reduced-motion switch (`omarchy toggle animations`) is honoured on
-  Omarchy versions that have it; 4.0.4 has not, and there the `animate` setting
-  is the control. The animation is about two steps a second, only while Codeep
+  Omarchy versions that have it (4.6.1 does; 4.0.4 has not, and there the
+  `animate` setting is the control). The animation is about two steps a second, only while Codeep
   works and the mark is visible, and nothing moves otherwise; without it,
   "working" is one cursor tile lit and the other dimmed.
 - With several Codeep running, the bar shows the most urgent state: waiting,
